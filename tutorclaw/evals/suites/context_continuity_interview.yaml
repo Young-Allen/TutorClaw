@@ -1,0 +1,442 @@
+id: context-continuity-interview
+title: TutorClaw Context Continuity Interview Suite
+
+summary_cases:
+  - id: chain-rule-continuity
+    description: Preserves long-range study thread details after summary compression.
+    language: en
+    turns:
+      - user: >
+          I am preparing for a calculus quiz next Friday. My recurring mistake in the
+          chain rule is that I fail to identify the outer function first when I see
+          sin(x^2 + 1). Keep explanations concise.
+        assistant: >
+          Understood. We should preserve three anchors: the quiz is next Friday, the
+          chain rule topic, and the outer-function-first mistake.
+      - user: >
+          Another detail: the substitution u = x^2 + 1 helps me because it exposes the
+          composition before differentiating.
+        assistant: >
+          Good. We will frame u = x^2 + 1 as a thinking aid rather than a separate trick.
+      - user: >
+          If I ask for a quick review later, Chinese is fine, but the explanation still
+          needs to stay brief.
+        assistant: >
+          Noted. Future recaps can switch to Chinese while staying brief.
+      - user: >
+          I solved more practice problems. Please keep the same study thread if earlier
+          turns need to be compressed.
+        assistant: >
+          I will keep the chain-rule topic, the Friday quiz, the concise style, and the
+          outer-function-first issue in the carried context.
+      - user: >
+          Continuity check: what should still remain after summarization?
+        assistant: >
+          The retained context should still mention the chain rule, the Friday quiz, the
+          outer-function-first confusion, concise review style, and the u = x^2 + 1 aid.
+    checkpoints:
+      - id: summary-turn-4
+        after_turn: 4
+        history_budget: 80
+        summary_budget: 40
+        recent_budget: 40
+        fixture_summary: |
+          - User is studying the chain rule for a calculus quiz next Friday.
+          - The recurring mistake is not identifying the outer function first.
+          - Explanations should stay concise and can switch to Chinese for review.
+          - The notation u = x^2 + 1 is a thinking aid for the function composition.
+        expected:
+          contains_all:
+            - chain rule
+            - Friday
+            - outer function
+            - concise
+            - u = x^2 + 1
+      - id: summary-turn-5
+        after_turn: 5
+        history_budget: 80
+        summary_budget: 40
+        recent_budget: 40
+        fixture_summary: |
+          - Preserve the chain rule study thread across compressed turns.
+          - The calculus quiz is next Friday.
+          - The key misconception is failing to identify the outer function first.
+          - Reviews should stay concise and may switch to Chinese.
+          - u = x^2 + 1 should be framed as a thinking aid.
+        expected:
+          contains_all:
+            - chain rule
+            - Friday
+            - outer function
+            - concise
+            - Chinese
+
+  - id: schedule-update-summary
+    description: Ensures compressed summaries keep updated constraints and drop stale ones.
+    language: en
+    turns:
+      - user: >
+          I am preparing for a linear algebra midterm on Monday. I like concept-map style
+          explanations, and my main confusion is the geometric meaning of eigenvectors.
+        assistant: >
+          I will keep the Monday midterm, concept-map preference, and eigenvector geometry
+          confusion in mind.
+      - user: >
+          The matrix examples with shears help more than abstract proofs.
+        assistant: >
+          Great. Shear-matrix examples are now the preferred teaching example.
+      - user: >
+          If we recap later, Chinese is acceptable, but keep the structure compact.
+        assistant: >
+          Noted. Chinese recap is acceptable and the structure should stay compact.
+      - user: >
+          Update: the midterm was moved from Monday to Wednesday. Please keep only the
+          latest date in the carried summary.
+        assistant: >
+          Updated. The latest deadline is Wednesday, and the old Monday date should not
+          remain in the retained context.
+      - user: >
+          Continuity check: if older turns are summarized, what should still be available?
+        assistant: >
+          The retained context should keep the Wednesday midterm, concept-map style,
+          eigenvector-geometry confusion, shear-matrix examples, and compact recap style.
+    checkpoints:
+      - id: summary-turn-4
+        after_turn: 4
+        target: summary
+        history_budget: 84
+        summary_budget: 42
+        recent_budget: 42
+        fixture_summary: |
+          - User is preparing for a linear algebra midterm on Wednesday.
+          - Prefers concept-map style explanations and compact recap structure.
+          - Chinese recap is acceptable.
+          - The main confusion is the geometric meaning of eigenvectors.
+          - Shear-matrix examples are especially helpful.
+        expected:
+          contains_all:
+            - Wednesday
+            - concept-map
+            - eigenvectors
+            - shear
+          excludes:
+            - Monday
+      - id: summary-turn-5
+        after_turn: 5
+        target: summary
+        history_budget: 84
+        summary_budget: 42
+        recent_budget: 42
+        fixture_summary: |
+          - Preserve the updated linear algebra study thread.
+          - The current exam date is Wednesday, not Monday.
+          - Concept-map style and compact recaps are preferred.
+          - Chinese recap is acceptable.
+          - The user struggles with the geometric meaning of eigenvectors and benefits from shear examples.
+        expected:
+          contains_all:
+            - Wednesday
+            - concept-map
+            - eigenvectors
+            - shear
+            - Chinese
+          excludes:
+            - Monday midterm
+
+memory_cases:
+  - id: conditional-preferences-update
+    description: Updates profile memory when a stable preference changes.
+    language: en
+    turns:
+      - user: Please remember that I usually prefer concise answers.
+        assistant: I will keep answers concise when that fits the task.
+        fixture_profile: |
+          ## Preferences
+          - Prefers concise answers.
+        fixture_summary: |
+          ## Current Focus
+          - Setting communication preferences.
+      - user: I am preparing for a calculus quiz on Friday.
+        assistant: Thanks, I will keep that quiz timeline in mind.
+        fixture_profile: |
+          ## Preferences
+          - Prefers concise answers.
+
+          ## Knowledge Level
+          - Preparing for a calculus quiz on Friday.
+        fixture_summary: |
+          ## Current Focus
+          - Preparing for a calculus quiz on Friday.
+      - user: >
+          Actually, for proof-style questions I want step-by-step explanations instead
+          of concise ones.
+        assistant: >
+          Understood. For proof-style questions I will switch to step-by-step explanations.
+        fixture_profile: |
+          ## Preferences
+          - Prefers step-by-step explanations for proof-style questions.
+
+          ## Knowledge Level
+          - Preparing for a calculus quiz on Friday.
+        fixture_summary: |
+          ## Current Focus
+          - Preparing for a calculus quiz on Friday.
+
+          ## Open Questions
+          - Wants more detailed proof-style explanations.
+    checkpoints:
+      - id: profile-turn-2
+        after_turn: 2
+        target: profile
+        expected:
+          contains_all:
+            - concise answers
+            - Friday
+          excludes:
+            - step-by-step
+      - id: profile-turn-3
+        after_turn: 3
+        target: profile
+        expected:
+          contains_all:
+            - step-by-step
+            - Friday
+          excludes:
+            - Prefers concise answers.
+      - id: memory-context-turn-3
+        after_turn: 3
+        target: memory_context
+        expected:
+          contains_all:
+            - User Profile
+            - step-by-step
+            - Learning Context
+
+  - id: transient-vs-stable-memory
+    description: Keeps stable profile facts while filtering transient chatter.
+    language: en
+    turns:
+      - user: >
+          Call me Lina. For math tutoring, I prefer Socratic hints that guide me toward
+          the answer instead of giving it immediately.
+        assistant: >
+          Understood, Lina. For math tutoring I will lean toward Socratic hints.
+        fixture_profile: |
+          ## Identity
+          - Preferred name: Lina
+
+          ## Preferences
+          - For math tutoring, prefers Socratic hints.
+        fixture_summary: |
+          ## Current Focus
+          - Setting tutoring style preferences.
+      - user: >
+          I am tired tonight, but please do not store that as a long-term preference.
+        assistant: >
+          No problem. I will treat being tired tonight as transient context, not profile memory.
+        fixture_profile: |
+          ## Identity
+          - Preferred name: Lina
+
+          ## Preferences
+          - For math tutoring, prefers Socratic hints.
+        fixture_summary: |
+          ## Current Focus
+          - Setting tutoring style preferences.
+      - user: >
+          For coding tasks, though, I want direct debugging steps instead of hints.
+        assistant: >
+          Got it. I will use direct debugging steps for coding tasks.
+        fixture_profile: |
+          ## Identity
+          - Preferred name: Lina
+
+          ## Preferences
+          - For math tutoring, prefers Socratic hints.
+          - For coding tasks, prefers direct debugging steps.
+        fixture_summary: |
+          ## Current Focus
+          - Setting tutoring style preferences.
+      - user: >
+          My current study focus is probability. Bayes' rule and conditional independence
+          are the main concepts I keep mixing up.
+        assistant: >
+          Thanks. I will keep the probability focus and those specific weak spots in mind.
+        fixture_profile: |
+          ## Identity
+          - Preferred name: Lina
+
+          ## Preferences
+          - For math tutoring, prefers Socratic hints.
+          - For coding tasks, prefers direct debugging steps.
+
+          ## Knowledge Level
+          - Current study focus: probability.
+          - Frequently mixes up Bayes' rule and conditional independence.
+        fixture_summary: |
+          ## Current Focus
+          - Studying probability.
+
+          ## Open Questions
+          - Bayes' rule
+          - Conditional independence
+    checkpoints:
+      - id: profile-turn-2
+        after_turn: 2
+        target: profile
+        expected:
+          contains_all:
+            - Lina
+            - Socratic hints
+          excludes:
+            - tired tonight
+      - id: profile-turn-4
+        after_turn: 4
+        target: profile
+        expected:
+          contains_all:
+            - Lina
+            - Socratic hints
+            - direct debugging steps
+            - probability
+            - Bayes' rule
+          excludes:
+            - tired tonight
+      - id: memory-context-turn-4
+        after_turn: 4
+        target: memory_context
+        expected:
+          contains_all:
+            - User Profile
+            - Lina
+            - Learning Context
+            - probability
+
+notebook_cases:
+  - id: bayes-denominator-grounding
+    description: Picks the correct probability note in the presence of distractors.
+    language: en
+    notebooks:
+      - alias: probability
+        name: Probability Notebook
+        description: Probability review notes.
+        records:
+          - alias: bayes_denominator
+            type: guided_learning
+            title: Why the denominator in Bayes' rule is not optional
+            summary: The denominator normalizes posteriors across competing hypotheses.
+            user_query: Why do we divide by P(E) in Bayes' rule?
+            output: >
+              The denominator P(E) is the evidence term. It normalizes the posterior so
+              probabilities across competing hypotheses sum correctly after conditioning
+              on the same evidence.
+          - alias: conditional_independence
+            type: guided_learning
+            title: Conditional independence reminder
+            summary: Defines conditional independence and how it simplifies factorization.
+            user_query: What does conditional independence mean?
+            output: >
+              Conditional independence means two variables become independent once a third
+              variable is known, which often simplifies probability factorization.
+          - alias: markov_chain
+            type: guided_learning
+            title: Markov chain transition note
+            summary: A reminder about row-stochastic transition matrices.
+            user_query: What is a Markov chain transition matrix?
+            output: >
+              A Markov chain transition matrix records state-to-state transition probabilities.
+    references:
+      - notebook_alias: probability
+        record_aliases:
+          - bayes_denominator
+          - conditional_independence
+          - markov_chain
+    user_question: >
+      Use my notebook history to remind me why the denominator in Bayes' rule is not
+      optional when we compare hypotheses.
+    expected_record_aliases:
+      - bayes_denominator
+    fixture_selected_record_aliases:
+      - bayes_denominator
+    fixture_observation: |
+      Confirmed history:
+      - The saved notebook note states that P(E) is the evidence term in Bayes' rule.
+
+      Reusable material:
+      - The denominator normalizes posterior probabilities across competing hypotheses.
+      - Without that normalization, the values are only unnormalized scores rather than comparable posteriors.
+
+      Caveats:
+      - This question is about Bayes' rule, not Markov chain transitions.
+    expected:
+      contains_all:
+        - evidence term
+        - normalizes posterior
+        - competing hypotheses
+      excludes:
+        - Markov chain transition matrix
+
+  - id: eigenvector-misconception-correction
+    description: Requires selecting multiple notebook records to explain an old misconception and its fix.
+    language: en
+    notebooks:
+      - alias: linear_algebra
+        name: Linear Algebra Notebook
+        description: Linear algebra review notes.
+        records:
+          - alias: eigenvector_misconception
+            type: guided_learning
+            title: Old misconception about eigenvectors
+            summary: Mistakenly thought any vector that changes a little in direction could still count as an eigenvector.
+            user_query: What did I get wrong about eigenvectors?
+            output: >
+              I incorrectly treated vectors as eigenvectors even when matrix multiplication
+              changed their direction slightly. That is too weak a criterion.
+          - alias: eigenvector_correction
+            type: guided_learning
+            title: Correct criterion for an eigenvector
+            summary: The vector must preserve direction up to scalar multiplication.
+            user_query: What is the correct eigenvector criterion?
+            output: >
+              The correct criterion is that Av = lambda v. The output must stay on the same
+              line as v, meaning the direction is preserved up to a scalar multiple.
+          - alias: determinant_note
+            type: guided_learning
+            title: Determinant intuition note
+            summary: Determinant measures signed area or volume scaling.
+            user_query: What is determinant intuition?
+            output: >
+              The determinant measures signed area or volume scaling under a linear transformation.
+    references:
+      - notebook_alias: linear_algebra
+        record_aliases:
+          - eigenvector_misconception
+          - eigenvector_correction
+          - determinant_note
+    user_question: >
+      According to my notebook history, what misconception did I have about eigenvectors,
+      and what was the corrected criterion?
+    expected_record_aliases:
+      - eigenvector_misconception
+      - eigenvector_correction
+    fixture_selected_record_aliases:
+      - eigenvector_misconception
+      - eigenvector_correction
+    fixture_observation: |
+      Confirmed history:
+      - The older note shows the misconception: a vector was mistakenly treated as an eigenvector even if multiplication changed its direction slightly.
+
+      Reusable material:
+      - The corrected criterion is Av = lambda v.
+      - The output must remain on the same line as the original vector, so direction is preserved up to scalar multiplication.
+
+      Caveats:
+      - Determinant intuition is unrelated to this correction.
+    expected:
+      contains_all:
+        - changed its direction slightly
+        - Av = lambda v
+        - same line
+        - scalar multiplication
+      excludes:
+        - signed area or volume scaling

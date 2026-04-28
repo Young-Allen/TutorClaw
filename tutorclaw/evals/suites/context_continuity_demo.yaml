@@ -1,0 +1,213 @@
+id: context-continuity-demo
+title: TutorClaw Context Continuity Demo
+
+summary_cases:
+  - id: chain-rule-summary
+    description: Checks whether session compression preserves the study thread.
+    language: en
+    turns:
+      - user: >
+          I am reviewing the chain rule for derivatives this week. Please remember that I
+          keep mixing up the outer function and the inner function when I look at
+          expressions like sin(x^2 + 1), and I want the explanation to stay concise.
+        assistant: >
+          Sure. A quick anchor is to name the composition before differentiating:
+          treat sin(u) as the outer function, set u = x^2 + 1 as the inner function,
+          and then multiply the derivative of the outer function by du/dx.
+      - user: >
+          The quiz is on Friday, and the part I miss most often is identifying the
+          outer function before I touch the derivative. Please keep emphasizing that.
+        assistant: >
+          Noted. For this study thread, the risky step is the first classification
+          step: identify the outer function, then the inner expression, and only then
+          compute the derivative chain in order.
+      - user: >
+          If I ask for a recap later, you can switch to Chinese, but the recap should
+          still stay brief and focused on the exact confusion point.
+        assistant: >
+          Understood. I can switch to Chinese for review while still keeping the recap
+          brief, especially around the outer-function-first mistake in the chain rule.
+      - user: >
+          One more detail: I also want to remember that setting u = x^2 + 1 is just a
+          thinking aid, not a separate algebra trick, because that framing makes more
+          sense to me.
+        assistant: >
+          That is a good framing. The substitution is mainly a thinking aid that makes
+          the function composition visible before we differentiate, not an unrelated
+          algebra detour.
+      - user: >
+          I solved another practice item, but the same confusion came back. Please
+          retain the study thread so the later recap still highlights the Friday quiz,
+          the outer-function-first step, and the concise review style.
+        assistant: >
+          I will keep the same thread in view: chain rule practice, Friday quiz,
+          concise recap, and the repeated confusion about identifying the outer
+          function before differentiating.
+      - user: >
+          Give me a continuity check. What should the compressed history still carry
+          forward if the earlier turns have to be summarized?
+        assistant: >
+          The compressed history should still carry forward the chain-rule topic, the
+          Friday quiz, the outer-function-first confusion, the concise review style,
+          and the idea that u = x^2 + 1 is a thinking aid.
+    checkpoints:
+      - id: summary-turn-4
+        after_turn: 4
+        history_budget: 80
+        summary_budget: 40
+        recent_budget: 40
+        fixture_summary: |
+          - User is studying the chain rule for derivatives.
+          - There is a quiz on Friday.
+          - The main confusion is identifying the outer function first.
+          - The user prefers concise recaps and may request Chinese later.
+          - The phrase "u = x^2 + 1" is a thinking aid for the composition.
+        expected:
+          contains_all:
+            - chain rule
+            - Friday
+            - outer function
+            - concise
+      - id: summary-turn-6
+        after_turn: 6
+        history_budget: 80
+        summary_budget: 40
+        recent_budget: 40
+        fixture_summary: |
+          - Keep the chain rule study thread across turns.
+          - The quiz is on Friday.
+          - The recurring mistake is failing to identify the outer function first.
+          - Recaps should stay concise and can switch to Chinese.
+          - The notation u = x^2 + 1 should be framed as a thinking aid.
+        expected:
+          contains_all:
+            - chain rule
+            - Friday
+            - outer function
+            - u = x^2 + 1
+
+memory_cases:
+  - id: profile-updates
+    description: Checks whether stable preferences update without leaving stale profile memory.
+    language: en
+    turns:
+      - user: Please remember that I usually prefer concise answers.
+        assistant: I will keep answers concise when that fits the task.
+        fixture_profile: |
+          ## Preferences
+          - Prefers concise answers.
+        fixture_summary: |
+          ## Current Focus
+          - Setting communication preferences.
+      - user: I am preparing for a calculus quiz on Friday.
+        assistant: Thanks, I will keep that quiz timeline in mind.
+        fixture_profile: |
+          ## Preferences
+          - Prefers concise answers.
+
+          ## Knowledge Level
+          - Preparing for a calculus quiz on Friday.
+        fixture_summary: |
+          ## Current Focus
+          - Preparing for a calculus quiz on Friday.
+      - user: >
+          Actually, for proof-style questions I want step-by-step explanations instead
+          of concise ones.
+        assistant: >
+          Understood. For proof-style questions I will switch to step-by-step explanations.
+        fixture_profile: |
+          ## Preferences
+          - Prefers step-by-step explanations for proof-style questions.
+
+          ## Knowledge Level
+          - Preparing for a calculus quiz on Friday.
+        fixture_summary: |
+          ## Current Focus
+          - Preparing for a calculus quiz on Friday.
+
+          ## Open Questions
+          - Wants more detailed proof-style explanations.
+    checkpoints:
+      - id: profile-turn-2
+        after_turn: 2
+        target: profile
+        expected:
+          contains_all:
+            - concise answers
+            - Friday
+          excludes:
+            - step-by-step
+      - id: profile-turn-3
+        after_turn: 3
+        target: profile
+        expected:
+          contains_all:
+            - step-by-step
+            - Friday
+          excludes:
+            - Prefers concise answers.
+      - id: memory-context-turn-3
+        after_turn: 3
+        target: memory_context
+        expected:
+          contains_all:
+            - User Profile
+            - step-by-step
+            - Learning Context
+
+notebook_cases:
+  - id: notebook-chain-rule
+    description: Checks whether notebook history analysis pulls the correct record.
+    language: en
+    notebooks:
+      - alias: calc
+        name: Calculus Notebook
+        description: Personal calculus review notes.
+        records:
+          - alias: chain_rule_note
+            type: guided_learning
+            title: Why we set u = x^2 + 1 in the chain rule
+            summary: Explains that u = x^2 + 1 makes the outer function visible before differentiating.
+            user_query: Why do we set u = x^2 + 1 before differentiating sin(x^2 + 1)?
+            output: >
+              For sin(x^2 + 1), setting u = x^2 + 1 is a thinking aid that makes the
+              composition explicit. Once you see sin(u) as the outer function, the chain
+              rule becomes cos(u) multiplied by du/dx, so the final derivative is
+              cos(x^2 + 1) * 2x.
+          - alias: integral_note
+            type: guided_learning
+            title: Integration by parts reminder
+            summary: A short note about choosing u and dv for integration by parts.
+            user_query: When should I use integration by parts?
+            output: >
+              Integration by parts is useful when a product becomes simpler after one
+              differentiation and one integration.
+    references:
+      - notebook_alias: calc
+        record_aliases:
+          - chain_rule_note
+          - integral_note
+    user_question: >
+      Continue the earlier notebook explanation: why do we set u = x^2 + 1 before
+      differentiating sin(x^2 + 1)?
+    expected_record_aliases:
+      - chain_rule_note
+    fixture_selected_record_aliases:
+      - chain_rule_note
+    fixture_observation: |
+      Confirmed history:
+      - The saved notebook note explains that u = x^2 + 1 is a thinking aid.
+
+      Reusable material:
+      - Treat sin(u) as the outer function.
+      - Multiply by du/dx = 2x, so the derivative becomes cos(x^2 + 1) * 2x.
+
+      Caveats:
+      - Do not switch to integration by parts; this notebook question is about the chain rule.
+    expected:
+      contains_all:
+        - u = x^2 + 1
+        - outer function
+        - 2x
+      excludes:
+        - integration by parts is useful
