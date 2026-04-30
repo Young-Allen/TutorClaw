@@ -9,6 +9,7 @@
 claude_guidance/
 codex_guidance/
 openspec/
+.claude/
 
 # Secrets baseline
 .secrets.baseline

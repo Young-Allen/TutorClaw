@@ -10,21 +10,90 @@
 
 </div>
 
----
+<!-- ---
 
 > 📚 **本项目 Fork 自 [DeepTutor](https://github.com/HKUDS/DeepTutor)，仅供学习研究使用。**
 >
 > 原项目 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) 是一个非常有价值的开源项目，本人出于学习目的对其进行了一定的研究和修改。如有侵权请联系删除。
 
----
+--- -->
 
 ## ✨ 主要功能
 
 - **统一聊天工作区** — 六种模式，一个线程。聊天、深度解题、智能出题、深度研究、数学动画生成、可视化共享同一上下文。
 - **AI 协作写作** — 多文档 Markdown 工作区，AI 作为第一类协作者。选择文本进行重写、扩展或摘要。
 - **知识中心** — 上传 PDF、Markdown 和文本文件构建 RAG 就绪的知识库。
-- **自进化记忆** — 设计 Agent 学习策略沉淀机制，对复杂解题、资料研读与错误纠正过程进行自动总结；结合 Tool Trace、任务结果评估与用户确认，将高价值学习路径封装为 可复用 Skill，提升后续相似任务的辅导效率。
+- **自进化记忆** — 设计 Agent 学习策略沉淀机制，对复杂解题、资料研读与错误纠正过程进行自动总结；结合 Tool Trace、任务结果评估与用户确认，将高价值学习路径封装为可复用 Skill，提升后续相似任务的辅导效率。
 - **个人 TutorBot** — 集成常驻型 TutorBot 机制，为每个 Bot 提供独立工作区、人格模板、技能扩展能力，并支持基于心跳机制的主动提醒与任务触发，使系统从被动问答升级为持续陪伴式学习 Agent。
+
+---
+
+## 📖 项目架构
+
+<div align="center">
+<img src="assets/figs/deeptutor-architecture.png" alt="TutorClaw 架构" width="800">
+</div>
+
+### 💬 聊天 — 统一智能工作区
+
+<div align="center">
+<img src="assets/figs/dt-chat.png" alt="聊天工作区" width="800">
+</div>
+
+五种模式共处同一工作区，由**统一上下文管理**串联：历史、知识库与引用跨模式保留，同一主题下可随时切换。
+
+| 模式 | 作用 |
+|:---|:---|
+| **聊天** | 工具增强对话：RAG、联网搜索、代码执行、深度推理、头脑风暴、论文检索，按需组合。 |
+| **深度解题** | 多智能体解题：规划、检索、求解与验证，步步可溯源引用。 |
+| **智能出题** | 基于知识库出题，内置校验。 |
+| **深度研究** | 主题拆解、并行调研 RAG/网络/论文，输出带引用报告。 |
+| **数学动画** | 基于 Manim 将数学概念可视化为动画与分镜。 |
+| **可视化** | 数据与概念的可视化展示。 |
+
+### ✍️ Co-Writer — 编辑器里的 AI
+
+<div align="center">
+<img src="assets/figs/dt-cowriter.png" alt="Co-Writer" width="800">
+</div>
+
+Co-Writer 把聊天的智能放进写作界面：完整 Markdown 编辑器，AI 是**一等协作者**，而非侧栏挂件。
+
+### 🎓 引导式学习 — 可视化、分步掌握
+
+<div align="center">
+<img src="assets/figs/dt-guide.png" alt="引导式学习" width="800">
+</div>
+
+将个人材料变成结构化、多步学习路径。
+
+### 📚 知识管理 — 学习基础设施
+
+<div align="center">
+<img src="assets/figs/dt-knowledge.png" alt="知识管理" width="800">
+</div>
+
+### 🧠 记忆 — 与你一同成长
+
+<div align="center">
+<img src="assets/figs/dt-memory.png" alt="记忆" width="800">
+</div>
+
+### 🦞 TutorBot — 持久、自主的 AI 导师
+
+<div align="center">
+<img src="assets/figs/tutorbot-architecture.png" alt="TutorBot 架构" width="800">
+</div>
+
+<div align="center">
+<img src="assets/figs/tb.png" alt="TutorBot" width="800">
+</div>
+
+### ⌨️ CLI — 智能体原生界面
+
+<div align="center">
+<img src="assets/figs/cli-architecture.png" alt="TutorClaw CLI 架构" width="800">
+</div>
 
 ---
 
@@ -111,7 +180,7 @@ EMBEDDING_DIMENSION=3072
 
 ## 🙏 致谢
 
-本项目 Fork 自 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor)，感谢原始作者的出色工作！
+本项目 Fork 自 [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor)，本人出于学习目的对其进行了一定的研究和修改，感谢原始作者的出色工作！
 
 **原始项目致谢：**
 
