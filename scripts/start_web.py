@@ -74,6 +74,7 @@ def _spawn(
         "stdout": subprocess.PIPE,
         "stderr": subprocess.STDOUT,
         "text": True,
+        "encoding": "utf-8",
         "bufsize": 1,
     }
     if os.name == "nt":
